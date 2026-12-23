@@ -563,55 +563,106 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
     }
 
-    .music-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.5rem;
-      margin-bottom: 1.15rem;
-      padding: 0.3rem;
-      border-radius: 999px;
-      background: rgba(14, 3, 6, 0.65);
-      border: 1px solid rgba(212, 175, 106, 0.2);
+    .yt-player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #120609;
+      border: 1px solid rgba(212, 175, 106, 0.28);
     }
 
-    .music-tab {
-      appearance: none;
+    .yt-player-wrap iframe,
+    .yt-player-wrap #yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       border: 0;
-      background: transparent;
-      color: var(--cream-muted);
-      font-size: 0.86rem;
+    }
+
+    .yt-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .yt-ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(212, 175, 106, 0.38);
+      background: rgba(14, 3, 6, 0.65);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 500;
-      padding: 0.62rem 0.9rem;
+      padding: 0.5rem 1rem;
       border-radius: 999px;
       cursor: pointer;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.18s ease;
     }
 
-    .music-tab[aria-selected="true"] {
-      background: linear-gradient(135deg, rgba(212, 175, 106, 0.28), rgba(212, 175, 106, 0.14));
+    .yt-ctrl-btn:hover,
+    .yt-ctrl-btn:focus-visible {
+      background: rgba(212, 175, 106, 0.2);
+      border-color: var(--gold-light);
+      transform: translateY(-1px);
+    }
+
+    .yt-ctrl-btn.is-primary {
+      background: linear-gradient(135deg, rgba(212, 175, 106, 0.3), rgba(212, 175, 106, 0.16));
       color: var(--gold-light);
-      box-shadow: inset 0 0 0 1px rgba(212, 175, 106, 0.45);
+      border-color: rgba(212, 175, 106, 0.6);
+      min-width: 108px;
     }
 
-    .spotify-panel {
-      transition: opacity 0.25s ease;
+    .yt-playlist {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
     }
 
-    .spotify-panel.is-inactive {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      opacity: 0;
-      pointer-events: none;
-      clip-path: inset(50%);
-    }
-
-    .spotify-iframe {
+    .yt-track-btn {
       width: 100%;
-      border: 0;
-      border-radius: 12px;
-      background: #121212;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 106, 0.2);
+      background: rgba(14, 3, 6, 0.5);
+      color: var(--cream-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .yt-track-btn:hover,
+    .yt-track-btn:focus-visible {
+      background: rgba(212, 175, 106, 0.12);
+      color: var(--cream);
+    }
+
+    .yt-track-btn[aria-current="true"] {
+      background: linear-gradient(135deg, rgba(212, 175, 106, 0.24), rgba(212, 175, 106, 0.1));
+      border-color: rgba(212, 175, 106, 0.55);
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .yt-track-status {
+      font-size: 0.76rem;
+      opacity: 0.85;
+      white-space: nowrap;
     }
 
     .music-disclaimer {
@@ -1243,10 +1294,17 @@
         </div>
 
         <div class="music-shell">
-          <div class="music-tabs" role="tablist" aria-label="Selecionar música ou álbum" id="music-tabs"></div>
-          <div id="music-panels"></div>
-          <p class="music-disclaimer">
-            Por política dos navegadores e do próprio widget do Spotify, o play inicial depende de um clique direto no player.
+          <div class="yt-player-wrap">
+            <div id="yt-player"></div>
+          </div>
+          <div class="yt-controls">
+            <button type="button" id="yt-prev-btn" class="yt-ctrl-btn" aria-label="Música anterior">Anterior</button>
+            <button type="button" id="yt-play-btn" class="yt-ctrl-btn is-primary">Tocar</button>
+            <button type="button" id="yt-next-btn" class="yt-ctrl-btn" aria-label="Próxima música">Próxima</button>
+          </div>
+          <ul class="yt-playlist" id="yt-playlist" aria-label="Lista de músicas"></ul>
+          <p class="music-disclaimer" id="yt-autoplay-hint" hidden>
+            Se o som não iniciar automaticamente neste navegador, toque em "Tocar" acima, mo.
           </p>
         </div>
       </div>
@@ -1420,16 +1478,14 @@
 
         tracks: [
           {
-            id: "track-nossa-musica",
-            label: "Nossa Música",
-            height: 152,
-            src: "https://open.spotify.com/embed/track/3oTuTpF1F3A7rEC6RKsMRz",
+            id: "nossa-alianca",
+            label: "Nossa Aliança",
+            videoId: "uuZE_IRwLNI",
           },
           {
-            id: "album-especial",
-            label: "Álbum Especial",
-            height: 352,
-            src: "https://open.spotify.com/embed/album/2OMDL0qyQF7nk2tRJE8RmD",
+            id: "nossa-musica",
+            label: "Nossa Música",
+            videoId: "SOJpE1KMUbo",
           },
         ],
 
@@ -1537,17 +1593,10 @@
         openBtn.addEventListener("click", () => {
           scene.classList.add("is-opening");
           safeSessionSet(CONFIG.sessionKey, "1");
-          window.setTimeout(() => {
-            revealSite();
-            const musicPanels = document.getElementById("music-panels");
-            if (musicPanels) {
-              musicPanels.style.transition = "box-shadow 0.5s ease";
-              musicPanels.style.boxShadow = "0 0 0 3px rgba(212, 163, 115, 0.55), 0 12px 30px rgba(0,0,0,0.12)";
-              window.setTimeout(() => {
-                musicPanels.style.boxShadow = "";
-              }, 2600);
-            }
-          }, 750);
+          if (typeof window.__requestGiftMusicPlay === "function") {
+            window.__requestGiftMusicPlay();
+          }
+          window.setTimeout(revealSite, 750);
         });
 
         replayBtn.addEventListener("click", () => {
@@ -1613,49 +1662,163 @@
       };
 
       const initMusicPlayer = () => {
-        const tabsEl = document.getElementById("music-tabs");
-        const panelsEl = document.getElementById("music-panels");
+        const playlistEl = document.getElementById("yt-playlist");
+        const playBtn = document.getElementById("yt-play-btn");
+        const prevBtn = document.getElementById("yt-prev-btn");
+        const nextBtn = document.getElementById("yt-next-btn");
+        const hintEl = document.getElementById("yt-autoplay-hint");
 
-        CONFIG.tracks.forEach((track, idx) => {
-          const tab = document.createElement("button");
-          tab.type = "button";
-          tab.className = "music-tab";
-          tab.role = "tab";
-          tab.id = `tab-${track.id}`;
-          tab.setAttribute("aria-controls", `panel-${track.id}`);
-          tab.setAttribute("aria-selected", String(idx === 0));
-          tab.textContent = track.label;
-          tab.addEventListener("click", () => selectTrack(idx));
-          tabsEl.appendChild(tab);
+        let player = null;
+        let playerReady = false;
+        let pendingPlay = false;
 
-          const panel = document.createElement("div");
-          panel.className = `spotify-panel${idx === 0 ? "" : " is-inactive"}`;
-          panel.id = `panel-${track.id}`;
-          panel.role = "tabpanel";
-          panel.setAttribute("aria-labelledby", tab.id);
-
-          const iframe = document.createElement("iframe");
-          iframe.className = "spotify-iframe";
-          iframe.src = track.src;
-          iframe.title = track.label;
-          iframe.height = String(track.height);
-          iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-          iframe.loading = "lazy";
-
-          panel.appendChild(iframe);
-          panelsEl.appendChild(panel);
-        });
-
-        const selectTrack = (index) => {
-          state.activeTrackIndex = index;
-          CONFIG.tracks.forEach((track, idx) => {
-            const tab = document.getElementById(`tab-${track.id}`);
-            const panel = document.getElementById(`panel-${track.id}`);
-            const active = idx === index;
-            tab.setAttribute("aria-selected", String(active));
-            panel.classList.toggle("is-inactive", !active);
+        const syncUI = (isPlaying = false) => {
+          playBtn.textContent = isPlaying ? "Pausar" : "Tocar";
+          const buttons = playlistEl.querySelectorAll(".yt-track-btn");
+          buttons.forEach((btn, idx) => {
+            const active = idx === state.activeTrackIndex;
+            btn.setAttribute("aria-current", active ? "true" : "false");
+            const status = btn.querySelector(".yt-track-status");
+            if (status) {
+              status.textContent = active ? (isPlaying ? "Tocando" : "Selecionada") : "Tocar";
+            }
           });
         };
+
+        const loadTrack = (index, autoplay = true) => {
+          const total = CONFIG.tracks.length;
+          state.activeTrackIndex = ((index % total) + total) % total;
+          const track = CONFIG.tracks[state.activeTrackIndex];
+          if (playerReady && player) {
+            if (autoplay) {
+              player.loadVideoById(track.videoId);
+            } else {
+              player.cueVideoById(track.videoId);
+            }
+          }
+          syncUI(autoplay);
+        };
+
+        CONFIG.tracks.forEach((track, idx) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "yt-track-btn";
+          btn.setAttribute("aria-current", idx === 0 ? "true" : "false");
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = `${idx + 1}. ${track.label}`;
+
+          const statusSpan = document.createElement("span");
+          statusSpan.className = "yt-track-status";
+          statusSpan.textContent = idx === 0 ? "Selecionada" : "Tocar";
+
+          btn.append(labelSpan, statusSpan);
+          btn.addEventListener("click", () => {
+            hintEl.hidden = true;
+            loadTrack(idx, true);
+          });
+          li.appendChild(btn);
+          playlistEl.appendChild(li);
+        });
+
+        playBtn.addEventListener("click", () => {
+          hintEl.hidden = true;
+          if (!playerReady || !player) {
+            pendingPlay = true;
+            return;
+          }
+          const st = player.getPlayerState();
+          if (st === window.YT.PlayerState.PLAYING) {
+            player.pauseVideo();
+          } else {
+            player.playVideo();
+          }
+        });
+
+        prevBtn.addEventListener("click", () => {
+          hintEl.hidden = true;
+          loadTrack(state.activeTrackIndex - 1, true);
+        });
+
+        nextBtn.addEventListener("click", () => {
+          hintEl.hidden = true;
+          loadTrack(state.activeTrackIndex + 1, true);
+        });
+
+        window.__requestGiftMusicPlay = () => {
+          if (playerReady && player) {
+            try {
+              player.playVideo();
+            } catch {
+              hintEl.hidden = false;
+            }
+          } else {
+            pendingPlay = true;
+          }
+          window.setTimeout(() => {
+            if (!playerReady || !player || player.getPlayerState() !== window.YT.PlayerState.PLAYING) {
+              hintEl.hidden = false;
+            }
+          }, 1800);
+        };
+
+        const createYTPlayer = () => {
+          const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+          const playerVars = {
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+          };
+          if (isHttp && window.location.origin && window.location.origin !== "null") {
+            playerVars.origin = window.location.origin;
+          }
+
+          player = new window.YT.Player("yt-player", {
+            videoId: CONFIG.tracks[0].videoId,
+            playerVars,
+            events: {
+              onReady: () => {
+                playerReady = true;
+                if (pendingPlay) {
+                  pendingPlay = false;
+                  try {
+                    player.playVideo();
+                  } catch {
+                    hintEl.hidden = false;
+                  }
+                }
+              },
+              onStateChange: (event) => {
+                const YTState = window.YT.PlayerState;
+                if (event.data === YTState.PLAYING) {
+                  hintEl.hidden = true;
+                  syncUI(true);
+                } else if (event.data === YTState.PAUSED) {
+                  syncUI(false);
+                } else if (event.data === YTState.ENDED) {
+                  loadTrack(state.activeTrackIndex + 1, true);
+                }
+              },
+              onError: (event) => {
+                if (event && event.data === 153 && !isHttp) {
+                  hintEl.textContent = "O player do YouTube exige HTTPS (como no GitHub Pages) para rodar sem bloqueio.";
+                  hintEl.hidden = false;
+                }
+              },
+            },
+          });
+        };
+
+        if (window.YT && window.YT.Player) {
+          createYTPlayer();
+        } else {
+          window.onYouTubeIframeAPIReady = createYTPlayer;
+          const tag = document.createElement("script");
+          tag.src = "https://www.youtube.com/iframe_api";
+          tag.async = true;
+          document.head.appendChild(tag);
+        }
       };
 
       const CUSTOM_PHOTOS_KEY = "mo_luan_custom_photos_v1";
