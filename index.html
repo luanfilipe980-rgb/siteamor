@@ -968,6 +968,171 @@
         scroll-behavior: auto !important;
       }
     }
+    .gallery-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .add-photo-btn {
+      background: rgba(248, 242, 230, 0.06);
+      color: var(--cream, #f8f2e6);
+      border: 1px solid rgba(212, 163, 115, 0.45);
+      border-radius: 999px;
+      padding: 0.65rem 1.35rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .add-photo-btn:hover,
+    .add-photo-btn:focus-visible {
+      background: rgba(212, 163, 115, 0.16);
+      border-color: #d4a373;
+      transform: translateY(-1px);
+    }
+
+    .polaroid-remove-btn {
+      margin-top: 0.5rem;
+      background: transparent;
+      color: #7a2e38;
+      border: 1px solid rgba(122, 46, 56, 0.35);
+      border-radius: 999px;
+      padding: 0.22rem 0.7rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .polaroid-remove-btn:hover,
+    .polaroid-remove-btn:focus-visible {
+      background: #7a2e38;
+      color: #f8f2e6;
+    }
+
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(18, 6, 9, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .photo-modal[hidden] {
+      display: none;
+    }
+
+    .photo-modal-dialog {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #f8f2e6;
+      color: #2b1218;
+      border: 1px solid rgba(212, 163, 115, 0.7);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-modal-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+      color: #3a121b;
+    }
+
+    .photo-modal-subtitle {
+      margin: 0 0 1.1rem;
+      font-size: 0.88rem;
+      color: #6b4c52;
+    }
+
+    .photo-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .photo-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #3a121b;
+    }
+
+    .photo-field input,
+    .photo-field textarea,
+    .photo-field select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid rgba(58, 18, 27, 0.25);
+      border-radius: 8px;
+      background: #fffdf8;
+      color: #2b1218;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .photo-field textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .photo-form-error {
+      margin: 0;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(122, 46, 56, 0.12);
+      color: #7a2e38;
+      font-size: 0.85rem;
+    }
+
+    .photo-form-error[hidden] {
+      display: none;
+    }
+
+    .photo-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+    }
+
+    .photo-btn-cancel,
+    .photo-btn-save {
+      border-radius: 999px;
+      padding: 0.55rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .photo-btn-cancel {
+      background: transparent;
+      color: #3a121b;
+      border: 1px solid rgba(58, 18, 27, 0.3);
+    }
+
+    .photo-btn-save {
+      background: #3a121b;
+      color: #f8f2e6;
+      border: 1px solid #d4a373;
+    }
+
+    .photo-btn-save:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
   </style>
 </head>
 <body class="is-locked">
@@ -1098,8 +1263,55 @@
           <div class="divider" aria-hidden="true"></div>
         </div>
         <div class="polaroid-grid" id="polaroid-grid"></div>
+        <div class="gallery-actions">
+          <button type="button" id="open-add-photo-btn" class="add-photo-btn">+ Adicionar nova foto</button>
+        </div>
       </div>
     </section>
+
+    <div
+      id="add-photo-modal"
+      class="photo-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-photo-title"
+      hidden
+    >
+      <div class="photo-modal-dialog">
+        <h3 class="photo-modal-title" id="add-photo-title">Adicionar nova foto</h3>
+        <p class="photo-modal-subtitle">A foto será salva apenas neste dispositivo.</p>
+        <form id="add-photo-form" class="photo-form">
+          <label class="photo-field">
+            Foto
+            <input type="file" id="custom-photo-file" accept="image/*" required />
+          </label>
+          <label class="photo-field">
+            Título
+            <input type="text" id="custom-photo-title" maxlength="48" placeholder="Ex.: Nosso passeio" required />
+          </label>
+          <label class="photo-field">
+            Data ou momento
+            <input type="text" id="custom-photo-date" maxlength="32" placeholder="Ex.: Dezembro" required />
+          </label>
+          <label class="photo-field">
+            Legenda
+            <textarea id="custom-photo-caption" maxlength="140" placeholder="Uma lembrança especial..." required></textarea>
+          </label>
+          <label class="photo-field">
+            Orientação
+            <select id="custom-photo-orientation">
+              <option value="portrait">Vertical (portrait)</option>
+              <option value="landscape">Horizontal (landscape)</option>
+            </select>
+          </label>
+          <p id="add-photo-error" class="photo-form-error" role="alert" hidden></p>
+          <div class="photo-modal-actions">
+            <button type="button" id="cancel-add-photo-btn" class="photo-btn-cancel">Cancelar</button>
+            <button type="submit" id="save-add-photo-btn" class="photo-btn-save">Salvar foto</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <section class="section" aria-labelledby="letter-heading">
       <div class="container">
@@ -1446,8 +1658,77 @@
         };
       };
 
+      const CUSTOM_PHOTOS_KEY = "mo_luan_custom_photos_v1";
+
+      const readCustomPhotos = () => {
+        try {
+          const raw = window.localStorage.getItem(CUSTOM_PHOTOS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const loadCustomPhotos = () => {
+        const saved = readCustomPhotos();
+        saved.forEach((item) => {
+          if (item && typeof item.id === "string" && typeof item.src === "string") {
+            CONFIG.photos.push({ ...item, isCustom: true });
+          }
+        });
+      };
+
+      const saveCustomPhotos = (list) => {
+        window.localStorage.setItem(CUSTOM_PHOTOS_KEY, JSON.stringify(list));
+      };
+
+      const compressImage = (file, maxSide = 1000, quality = 0.8) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Não foi possível ler a imagem selecionada."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Arquivo de imagem inválido."));
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxSide || height > maxSide) {
+                if (width >= height) {
+                  height = Math.round((height * maxSide) / width);
+                  width = maxSide;
+                } else {
+                  width = Math.round((width * maxSide) / height);
+                  height = maxSide;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+      const removeCustomPhoto = (photoId) => {
+        const idx = CONFIG.photos.findIndex((p) => p.id === photoId && p.isCustom);
+        if (idx !== -1) CONFIG.photos.splice(idx, 1);
+        const remaining = readCustomPhotos().filter((p) => p && p.id !== photoId);
+        try {
+          saveCustomPhotos(remaining);
+        } catch {
+          // ignore storage error on removal
+        }
+        renderGallery();
+      };
+
       const renderGallery = () => {
         const grid = document.getElementById("polaroid-grid");
+        grid.textContent = "";
         const frag = document.createDocumentFragment();
 
         CONFIG.photos.forEach((photo, idx) => {
@@ -1501,6 +1782,17 @@
           caption.textContent = photo.caption;
 
           meta.append(title, date, caption);
+          if (photo.isCustom) {
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "polaroid-remove-btn";
+            removeBtn.textContent = "Remover";
+            removeBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              removeCustomPhoto(photo.id);
+            });
+            meta.appendChild(removeBtn);
+          }
           btn.append(frame, meta);
           figure.appendChild(btn);
           frag.appendChild(figure);
@@ -1667,12 +1959,104 @@
         if (!state.snowPaused) draw();
       };
 
+      const initAddPhotoModal = () => {
+        const modal = document.getElementById("add-photo-modal");
+        const openBtn = document.getElementById("open-add-photo-btn");
+        const cancelBtn = document.getElementById("cancel-add-photo-btn");
+        const saveBtn = document.getElementById("save-add-photo-btn");
+        const form = document.getElementById("add-photo-form");
+        const fileInput = document.getElementById("custom-photo-file");
+        const titleInput = document.getElementById("custom-photo-title");
+        const dateInput = document.getElementById("custom-photo-date");
+        const captionInput = document.getElementById("custom-photo-caption");
+        const orientationSelect = document.getElementById("custom-photo-orientation");
+        const errorEl = document.getElementById("add-photo-error");
+
+        const showError = (msg) => {
+          errorEl.textContent = msg;
+          errorEl.hidden = false;
+        };
+
+        const clearError = () => {
+          errorEl.textContent = "";
+          errorEl.hidden = true;
+        };
+
+        const openModal = () => {
+          clearError();
+          form.reset();
+          modal.hidden = false;
+          fileInput.focus();
+        };
+
+        const closeModal = () => {
+          modal.hidden = true;
+          clearError();
+          openBtn.focus();
+        };
+
+        openBtn.addEventListener("click", openModal);
+        cancelBtn.addEventListener("click", closeModal);
+
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !modal.hidden) {
+            closeModal();
+          }
+        });
+
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          clearError();
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            showError("Selecione uma imagem para continuar.");
+            return;
+          }
+
+          saveBtn.disabled = true;
+          try {
+            const compressedSrc = await compressImage(file, 1000, 0.8);
+            const newPhoto = {
+              id: `custom-${Date.now()}`,
+              title: titleInput.value.trim(),
+              date: dateInput.value.trim(),
+              caption: captionInput.value.trim(),
+              orientation: orientationSelect.value === "landscape" ? "landscape" : "portrait",
+              tilt: `${(Math.random() * 3 - 1.5).toFixed(1)}deg`,
+              src: compressedSrc,
+              isCustom: true,
+            };
+
+            const existing = readCustomPhotos();
+            existing.push(newPhoto);
+            saveCustomPhotos(existing);
+            CONFIG.photos.push(newPhoto);
+            renderGallery();
+            closeModal();
+          } catch (err) {
+            if (err && err.name === "QuotaExceededError") {
+              showError("Espaço do navegador cheio. Remova uma foto antiga antes de adicionar outra.");
+            } else {
+              showError(err && err.message ? err.message : "Erro ao salvar a foto.");
+            }
+          } finally {
+            saveBtn.disabled = false;
+          }
+        });
+      };
+
       document.addEventListener("DOMContentLoaded", () => {
         initEnvelope();
         initCounter();
         renderTimeline();
         initMusicPlayer();
+        loadCustomPhotos();
         renderGallery();
+        initAddPhotoModal();
         initLightboxEvents();
         initCopyLetter();
         initSnow();
