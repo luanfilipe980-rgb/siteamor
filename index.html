@@ -1850,8 +1850,12 @@
                 }
               },
               onError: (event) => {
+                if (openExternalEl) openExternalEl.hidden = false;
                 if (event && event.data === 153 && !isHttp) {
                   hintEl.textContent = "O player do YouTube exige HTTPS (como no GitHub Pages) para rodar sem bloqueio.";
+                  hintEl.hidden = false;
+                } else if (event && (event.data === 101 || event.data === 150 || event.data === 100)) {
+                  hintEl.textContent = "Este vídeo bloqueia reprodução incorporada. Use \"Abrir no YouTube\" abaixo ou troque o videoId.";
                   hintEl.hidden = false;
                 }
               },
