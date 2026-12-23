@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Um presente de Natal e comemoração de 10 meses de namoro para a mo, assinado por Luan." />
   <meta name="theme-color" content="#1e070c" />
+  <link rel="icon" href="data:," />
   <title>mo &amp; Luan — 25/12/2026</title>
 
   <!-- Tipografia Editorial: Cormorant Garamond + Plus Jakarta Sans -->
@@ -1301,6 +1302,14 @@
             <button type="button" id="yt-prev-btn" class="yt-ctrl-btn" aria-label="Música anterior">Anterior</button>
             <button type="button" id="yt-play-btn" class="yt-ctrl-btn is-primary">Tocar</button>
             <button type="button" id="yt-next-btn" class="yt-ctrl-btn" aria-label="Próxima música">Próxima</button>
+            <a
+              id="yt-open-external"
+              class="yt-ctrl-btn"
+              href="https://www.youtube.com/watch?v=uuZE_IRwLNI"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >Abrir no YouTube</a>
           </div>
           <ul class="yt-playlist" id="yt-playlist" aria-label="Lista de músicas"></ul>
           <p class="music-disclaimer" id="yt-autoplay-hint" hidden>
@@ -1666,11 +1675,33 @@
         const playBtn = document.getElementById("yt-play-btn");
         const prevBtn = document.getElementById("yt-prev-btn");
         const nextBtn = document.getElementById("yt-next-btn");
+        const openExternalEl = document.getElementById("yt-open-external");
         const hintEl = document.getElementById("yt-autoplay-hint");
 
         let player = null;
         let playerReady = false;
         let pendingPlay = false;
+        let usingFallback = false;
+
+        const updateExternalLink = (videoId) => {
+          if (openExternalEl) {
+            openExternalEl.href = `https://www.youtube.com/watch?v=${videoId}`;
+          }
+        };
+
+        const renderFallbackIframe = (videoId) => {
+          const wrap = document.querySelector(".yt-player-wrap");
+          if (!wrap) return;
+          usingFallback = true;
+          wrap.textContent = "";
+          const iframe = document.createElement("iframe");
+          iframe.src = `https://www.youtube.com/embed/${videoId}?rel=0&playsinline=1`;
+          iframe.title = "Player do YouTube";
+          iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+          iframe.allowFullscreen = true;
+          wrap.appendChild(iframe);
+          if (openExternalEl) openExternalEl.hidden = false;
+        };
 
         const syncUI = (isPlaying = false) => {
           playBtn.textContent = isPlaying ? "Pausar" : "Tocar";
@@ -1689,6 +1720,12 @@
           const total = CONFIG.tracks.length;
           state.activeTrackIndex = ((index % total) + total) % total;
           const track = CONFIG.tracks[state.activeTrackIndex];
+          updateExternalLink(track.videoId);
+          if (usingFallback) {
+            renderFallbackIframe(track.videoId);
+            syncUI(false);
+            return;
+          }
           if (playerReady && player) {
             if (autoplay) {
               player.loadVideoById(track.videoId);
@@ -1696,7 +1733,7 @@
               player.cueVideoById(track.videoId);
             }
           }
-          syncUI(autoplay);
+          syncUI(false);
         };
 
         CONFIG.tracks.forEach((track, idx) => {
@@ -1820,6 +1857,12 @@
           tag.src = "https://www.youtube.com/iframe_api";
           tag.async = true;
           document.head.appendChild(tag);
+
+          window.setTimeout(() => {
+            if (!playerReady) {
+              renderFallbackIframe(CONFIG.tracks[state.activeTrackIndex].videoId);
+            }
+          }, 3000);
         }
       };
 
